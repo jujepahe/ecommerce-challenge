@@ -20,13 +20,9 @@ func ErrorResponse(w http.ResponseWriter, status int, message string) {
 		Error string `json:"error"`
 	}
 
-	r := errorResponse{
-		Error: message,
-	}
-
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(status)
-	if err := json.NewEncoder(w).Encode(r); err != nil {
+	if err := json.NewEncoder(w).Encode(errorResponse{Error: message}); err != nil {
 		slog.Error("Writting error response", "error", err)
 	}
 }
