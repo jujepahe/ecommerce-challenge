@@ -1,29 +1,37 @@
 package catalog
 
 import (
-	"context"
-
 	"github.com/shopspring/decimal"
 )
 
-// Product represents an item in the catalog.
+// Product represents a product in the catalog.
+// It includes a unique code and a price.
 type Product struct {
-	ID       uint
-	Code     string
-	Price    decimal.Decimal
-	Variants []Variant
+	code     string
+	price    decimal.Decimal
+	variants []Variant
 }
 
-func New(id uint, code string, price decimal.Decimal, variants []Variant) Product {
+// NewProduct creates a new Prodcut
+func NewProduct(code string, price decimal.Decimal, variants []Variant) Product {
 	return Product{
-		ID:       id,
-		Code:     code,
-		Price:    price,
-		Variants: variants,
+		code:     code,
+		price:    price,
+		variants: variants,
 	}
 }
 
-// Repository defines the contract for implementing a product repository
-type Repository interface {
-	GetAllProducts(ctx context.Context) ([]Product, error)
+// Code returns product human-readable unique code
+func (p Product) Code() string {
+	return p.code
+}
+
+// Code returns product price
+func (p Product) Price() decimal.Decimal {
+	return p.price
+}
+
+// Variants returns product variants
+func (p Product) Variants() []Variant {
+	return p.variants
 }

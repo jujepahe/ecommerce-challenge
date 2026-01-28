@@ -37,7 +37,7 @@ func TestService_ListProducts(t *testing.T) {
 			assert.Len(t, res.Products, len(tc.storedProds))
 			for _, sp := range tc.storedProds {
 				exists := slices.ContainsFunc(res.Products, func(p catalog.ListedProduct) bool {
-					return p.Code == sp.Code && p.Price == sp.Price
+					return p.Code == sp.Code() && p.Price == sp.Price()
 				})
 
 				assert.True(t, exists, "Missing expected product in response")

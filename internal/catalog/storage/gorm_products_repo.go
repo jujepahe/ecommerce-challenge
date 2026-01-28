@@ -25,7 +25,7 @@ func (p gormProduct) ToProduct() catalog.Product {
 		variants[i] = v.ToVariant()
 	}
 
-	return catalog.New(p.ID, p.Code, p.Price, variants)
+	return catalog.NewProduct(p.Code, p.Price, variants)
 }
 
 type gormVariant struct {
@@ -41,7 +41,7 @@ func (v gormVariant) TableName() string {
 }
 
 func (v gormVariant) ToVariant() catalog.Variant {
-	return catalog.NewVariant(v.ID, v.ProductID, v.Name, v.SKU, v.Price)
+	return catalog.NewVariant(v.Name, v.SKU, v.Price)
 }
 
 type gormProductsList []gormProduct

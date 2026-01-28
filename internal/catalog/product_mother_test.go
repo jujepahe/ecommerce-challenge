@@ -17,14 +17,12 @@ func NewProductMother() *ProductMother {
 func (m *ProductMother) Random() *ProductMother {
 	fake := faker.New()
 
-	productID := fake.UInt()
-
 	variants := make([]catalog.Variant, fake.Int8Between(0, 5))
 	for i := range variants {
-		variants[i] = NewVariantMother().Random().WithProductID(productID).Build()
+		variants[i] = NewVariantMother().Random().Build()
 	}
 
-	m.product = catalog.New(productID, fake.UUID().V4(), decimal.New(fake.Int64(), fake.Int32()), variants)
+	m.product = catalog.NewProduct(fake.UUID().V4(), decimal.New(fake.Int64(), fake.Int32()), variants)
 
 	return m
 }

@@ -9,16 +9,16 @@ import (
 
 // MemoryProductsRepo defines an in memory implementation of Products repository for testing purposes
 type MemoryProductsRepo struct {
-	data map[uint]catalog.Product
+	data map[string]catalog.Product
 	mu   *sync.RWMutex
 }
 
 // NewMemoryProductsRepo returns and instance of MemoryProductsRepo
 func NewMemoryProductsRepo(products ...catalog.Product) *MemoryProductsRepo {
-	data := make(map[uint]catalog.Product, len(products))
+	data := make(map[string]catalog.Product, len(products))
 
 	for _, p := range products {
-		data[p.ID] = p
+		data[p.Code()] = p
 	}
 
 	return &MemoryProductsRepo{
