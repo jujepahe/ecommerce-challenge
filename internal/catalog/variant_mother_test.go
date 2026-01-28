@@ -16,7 +16,7 @@ func NewVariantMother() *VariantMother {
 
 func (m *VariantMother) Random() *VariantMother {
 	fake := faker.New()
-	m.variant = catalog.NewVariant(fake.Beer().Name(), fake.Beer().Hop(), decimal.New(fake.Int64(), fake.Int32()))
+	m.variant = catalog.NewVariant(fake.Car().Maker(), fake.Car().Model(), decimal.New(fake.Int64(), fake.Int32()))
 	return m
 }
 

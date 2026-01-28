@@ -36,7 +36,7 @@ func main() {
 	defer close()
 
 	// Initialize handlers
-	prodRepo := storage.NewGORMProductsRepo(db)
+	prodRepo := storage.NewGORMProductRepo(db)
 	prodSvc := catalog.NewProductService(prodRepo)
 
 	// Set up routing

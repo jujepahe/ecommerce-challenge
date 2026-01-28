@@ -16,7 +16,7 @@ type ProductService struct {
 	productRepo ProductRepository
 }
 
-// NewProductService creates a product Service.
+// NewProductService instantiates a product service.
 func NewProductService(pr ProductRepository) *ProductService {
 	return &ProductService{
 		productRepo: pr,

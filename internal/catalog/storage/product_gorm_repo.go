@@ -55,20 +55,20 @@ func (pl gormProductsList) ToProductsList() []catalog.Product {
 	return products
 }
 
-// GORMProductsRepo implements a product repository using GORM (https://gorm.io/)
-type GORMProductsRepo struct {
+// GORMProductRepo implements a product repository using GORM (https://gorm.io/)
+type GORMProductRepo struct {
 	db *gorm.DB
 }
 
-// NewGORMProductsRepo returns GORMProductsRepo
-func NewGORMProductsRepo(db *gorm.DB) *GORMProductsRepo {
-	return &GORMProductsRepo{
+// NewGORMProductRepo returns GORMProductRepo
+func NewGORMProductRepo(db *gorm.DB) *GORMProductRepo {
+	return &GORMProductRepo{
 		db: db,
 	}
 }
 
 // GetAllProducts returns all products with its variants
-func (r *GORMProductsRepo) GetAllProducts(ctx context.Context) ([]catalog.Product, error) {
+func (r *GORMProductRepo) GetAllProducts(ctx context.Context) ([]catalog.Product, error) {
 	var products gormProductsList
 	if err := r.db.Preload("Variants").Find(&products).Error; err != nil {
 		return nil, err
