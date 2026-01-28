@@ -37,7 +37,7 @@ func main() {
 
 	// Initialize handlers
 	prodRepo := storage.NewGORMProductsRepo(db)
-	prodSvc := catalog.NewService(prodRepo)
+	prodSvc := catalog.NewProductService(prodRepo)
 
 	// Set up routing
 	mux := http.NewServeMux()

@@ -30,7 +30,7 @@ func TestService_ListProducts(t *testing.T) {
 	for _, tc := range testCases {
 		t.Run(tc.name, func(t *testing.T) {
 			prodRepo := storage.NewMemoryProductsRepo(tc.storedProds...)
-			svc := catalog.NewService(prodRepo)
+			svc := catalog.NewProductService(prodRepo)
 			res, err := svc.ListProducts(t.Context())
 			require.NoError(t, err)
 
