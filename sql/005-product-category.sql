@@ -1,4 +1,4 @@
-ALTER TABLE products CREATE COLUMN
+ALTER TABLE products ADD COLUMN
 	category_id INTEGER REFERENCES categories(id) ON DELETE SET NULL;
 
 ALTER TABLE products
