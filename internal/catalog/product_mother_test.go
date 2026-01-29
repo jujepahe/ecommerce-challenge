@@ -22,7 +22,7 @@ func (m *ProductMother) Random() *ProductMother {
 		variants[i] = NewVariantMother().Random().Build()
 	}
 
-	m.product = catalog.NewProduct(fake.UUID().V4(), decimal.New(fake.Int64(), fake.Int32()), variants)
+	m.product = catalog.NewProduct(fake.UUID().V4(), decimal.New(fake.Int64Between(0, 2000), 1), variants)
 
 	return m
 }

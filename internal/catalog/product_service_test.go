@@ -10,38 +10,120 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
+func Pointer[T any](v T) *T {
+	return &v
+}
+
 func TestService_ListProducts(t *testing.T) {
-	testCases := []struct {
-		name        string
-		storedProds []catalog.Product
-	}{
-		{
-			name: "All products stored in repository are listed",
-			storedProds: []catalog.Product{
-				NewProductMother().Random().Build(),
+	t.Run("Valid query", func(t *testing.T) {
+		// 15 test products
+		testProducts := []catalog.Product{
+			NewProductMother().Random().Build(),
+			NewProductMother().Random().Build(),
+			NewProductMother().Random().Build(),
+			NewProductMother().Random().Build(),
+			NewProductMother().Random().Build(),
+			NewProductMother().Random().Build(),
+			NewProductMother().Random().Build(),
+			NewProductMother().Random().Build(),
+			NewProductMother().Random().Build(),
+			NewProductMother().Random().Build(),
+			NewProductMother().Random().Build(),
+			NewProductMother().Random().Build(),
+			NewProductMother().Random().Build(),
+			NewProductMother().Random().Build(),
+			NewProductMother().Random().Build(),
+		}
+
+		testCases := []struct {
+			name        string
+			storedProds []catalog.Product
+			query       *catalog.ListProductsQuery
+			expected    []catalog.Product
+		}{
+			{
+				name:        "Products are listed with default offset and limit",
+				storedProds: testProducts,
+				expected:    testProducts[:10],
 			},
-		},
-		{
-			name:        "There are no products stored in the repository",
-			storedProds: nil,
-		},
-	}
+			{
+				name:        "There are no products stored in the repository",
+				storedProds: nil,
+				expected:    nil,
+			},
+			{
+				name:        "The number limit amout of products is returnes if possible",
+				storedProds: testProducts,
+				query: &catalog.ListProductsQuery{
+					Limit: Pointer(3),
+				},
+				expected: testProducts[0:3],
+			},
+			{
+				name:        "Products are listed starting in offset",
+				storedProds: testProducts,
+				query: &catalog.ListProductsQuery{
+					Offset: Pointer(2),
+					Limit:  Pointer(3),
+				},
+				expected: testProducts[2:5],
+			},
+			{
+				name:        "If limit goes beyond limits, list from offset to last element",
+				storedProds: testProducts,
+				query: &catalog.ListProductsQuery{
+					Offset: Pointer(2),
+					Limit:  Pointer(100),
+				},
+				expected: testProducts[2:],
+			},
+			{
+				name:        "If offset is beyond last element, returns empty list",
+				storedProds: testProducts,
+				query: &catalog.ListProductsQuery{
+					Offset: Pointer(len(testProducts) + 10),
+				},
+				expected: nil,
+			},
+		}
 
-	for _, tc := range testCases {
-		t.Run(tc.name, func(t *testing.T) {
-			prodRepo := storage.NewMemoryProductsRepo(tc.storedProds...)
-			svc := catalog.NewProductService(prodRepo)
-			res, err := svc.ListProducts(t.Context(), nil)
-			require.NoError(t, err)
+		for _, tc := range testCases {
+			t.Run(tc.name, func(t *testing.T) {
+				prodRepo := storage.NewMemoryProductsRepo(tc.storedProds...)
+				svc := catalog.NewProductService(prodRepo)
 
-			assert.Len(t, res.Products, len(tc.storedProds))
-			for _, sp := range tc.storedProds {
-				exists := slices.ContainsFunc(res.Products, func(p catalog.ListedProduct) bool {
-					return p.Code == sp.Code() && p.Price == sp.Price()
-				})
+				res, err := svc.ListProducts(t.Context(), tc.query)
+				require.NoError(t, err)
 
-				assert.True(t, exists, "Missing expected product in response")
-			}
-		})
-	}
+				assert.Len(t, res.Products, len(tc.expected))
+				for i, sp := range tc.expected {
+					exists := slices.ContainsFunc(res.Products, func(p catalog.ListedProduct) bool {
+						return p.Code == sp.Code() && p.Price == sp.Price()
+					})
+
+					assert.Truef(t, exists, "Missing expected product in index %d in response", i)
+				}
+			})
+		}
+	})
+
+	t.Run("Invalid query", func(t *testing.T) {
+		testCases := []struct {
+			name  string
+			query *catalog.ListProductsQuery
+		}{
+			{"Limit too big", &catalog.ListProductsQuery{Limit: Pointer(200)}},
+			{"Limit 0", &catalog.ListProductsQuery{Limit: Pointer(0)}},
+			{"Negative limit", &catalog.ListProductsQuery{Limit: Pointer(-1)}},
+		}
+
+		for _, tc := range testCases {
+			t.Run(tc.name, func(t *testing.T) {
+				prodRepo := storage.NewMemoryProductsRepo()
+				res, err := catalog.NewProductService(prodRepo).ListProducts(t.Context(), tc.query)
+				assert.ErrorAs(t, err, &catalog.ValidationError{})
+				assert.Nil(t, res)
+			})
+		}
+	})
 }
