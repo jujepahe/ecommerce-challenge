@@ -48,4 +48,35 @@ func TestCategoryService(t *testing.T) {
 			})
 		}
 	})
+
+	t.Run("Create_InvalidParams", func(t *testing.T) {
+		fake := faker.New()
+
+		testCases := []struct {
+			name   string
+			params catalog.CreateCategoryCommand
+		}{
+			{
+				name: "Empty code",
+				params: catalog.CreateCategoryCommand{
+					Name: fake.Car().Model(),
+				},
+			},
+			{
+				name: "Empty name",
+				params: catalog.CreateCategoryCommand{
+					Code: fake.Car().Model(),
+				},
+			},
+		}
+
+		for _, tc := range testCases {
+			t.Run(tc.name, func(t *testing.T) {
+				repo := storage.NewMemoryCategoryRepo()
+				svc := catalog.NewCategoryService(repo)
+				err := svc.CreateCategory(t.Context(), tc.params)
+				require.ErrorAs(t, err, &catalog.ValidationError{})
+			})
+		}
+	})
 }
