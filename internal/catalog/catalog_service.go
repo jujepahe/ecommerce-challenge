@@ -2,6 +2,7 @@ package catalog
 
 import (
 	"context"
+	"errors"
 	"fmt"
 )
 
@@ -17,8 +18,19 @@ func NewCatalogService(pr ProductRepository, cr CategoryRepository) *CatalogServ
 	}
 }
 
-func (s *CatalogService) ListProducts(ctx context.Context) (*ListProductsResponse, error) {
-	products, err := s.productRepo.GetAllProducts(ctx)
+type ListProductsQuery struct {
+	Offset *int
+	Limit  *int
+}
+
+func (s *CatalogService) ListProducts(ctx context.Context, query ListProductsQuery) (*ListProductsResponse, error) {
+	criteria, err := NewCriteria(query.Offset, query.Limit)
+	if err != nil {
+		fmt.Println(errors.As(fmt.Errorf("asdf %w", err), &ValidationError{}))
+		return nil, fmt.Errorf("building list products criteria: %w", err)
+	}
+
+	products, err := s.productRepo.List(ctx, criteria)
 	if err != nil {
 		return nil, fmt.Errorf("listing products from repo: %w", err)
 	}

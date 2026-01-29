@@ -2,13 +2,14 @@ package catalog
 
 import (
 	"context"
+	"fmt"
 
 	"github.com/shopspring/decimal"
 )
 
 // ProductRepository defines the contract for implementing a product repository.
 type ProductRepository interface {
-	GetAllProducts(ctx context.Context) ([]Product, error)
+	List(ctx context.Context, criteria Criteria) ([]Product, error)
 }
 
 // ProductService implements the application logic of the product domain.
@@ -46,10 +47,15 @@ func newListProductsResponse(products []Product) *ListProductsResponse {
 }
 
 // ListProducts returns all existing products
-func (s *ProductService) ListProducts(ctx context.Context) (*ListProductsResponse, error) {
-	products, err := s.productRepo.GetAllProducts(ctx)
+func (s *ProductService) ListProducts(ctx context.Context, query ListProductsQuery) (*ListProductsResponse, error) {
+	criteria, err := NewCriteria(query.Offset, query.Limit)
 	if err != nil {
-		return nil, err
+		return nil, fmt.Errorf("building list products criteria: %w", err)
+	}
+
+	products, err := s.productRepo.List(ctx, criteria)
+	if err != nil {
+		return nil, fmt.Errorf("listing products from repo: %w", err)
 	}
 
 	return newListProductsResponse(products), nil

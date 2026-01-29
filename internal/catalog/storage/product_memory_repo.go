@@ -27,10 +27,14 @@ func NewMemoryProductsRepo(products ...catalog.Product) *MemoryProductsRepo {
 	}
 }
 
-// GetAllProducts returns all products with its variants
-func (r *MemoryProductsRepo) GetAllProducts(ctx context.Context) ([]catalog.Product, error) {
+// List returns all products with its variants
+func (r *MemoryProductsRepo) List(ctx context.Context, criteria catalog.Criteria) ([]catalog.Product, error) {
 	r.mu.RLock()
 	defer r.mu.RUnlock()
+
+	if len(r.data) <= criteria.Offset {
+		return []catalog.Product{}, nil
+	}
 
 	products := make([]catalog.Product, 0, len(r.data))
 
@@ -38,5 +42,10 @@ func (r *MemoryProductsRepo) GetAllProducts(ctx context.Context) ([]catalog.Prod
 		products = append(products, p)
 	}
 
-	return products, nil
+	lastResult := criteria.Offset + criteria.Limit
+	if lastResult >= len(products) {
+		lastResult = len(products)
+	}
+
+	return products[criteria.Offset:lastResult], nil
 }

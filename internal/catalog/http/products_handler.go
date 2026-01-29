@@ -2,6 +2,7 @@ package http
 
 import (
 	"net/http"
+	"strconv"
 
 	"github.com/mytheresa/go-hiring-challenge/internal/catalog"
 )
@@ -35,12 +36,43 @@ func mapListProductsToDTO(res *catalog.ListProductsResponse) listProductDTO {
 
 func ListProductHandler(service *catalog.ProductService) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		res, err := service.ListProducts(r.Context())
+		offset, err := getIntQueryParam(r, "offset")
 		if err != nil {
-			ErrorResponse(w, http.StatusInternalServerError, err.Error())
+			ErrorResponse(w, http.StatusBadRequest, "offset must be a number")
+			return
+		}
+
+		limit, err := getIntQueryParam(r, "limit")
+		if err != nil {
+			ErrorResponse(w, http.StatusBadRequest, "limit must be a number")
+			return
+		}
+
+		res, err := service.ListProducts(r.Context(), catalog.ListProductsQuery{
+			Offset: offset,
+			Limit:  limit,
+		})
+		if err != nil {
+			ErrorResponseFromError(w, err)
 			return
 		}
 
 		OKResponse(w, mapListProductsToDTO(res))
 	}
+}
+
+func getIntQueryParam(r *http.Request, param string) (*int, error) {
+	offsetParam := r.URL.Query().Get(param)
+
+	if offsetParam == "" {
+		return nil, nil
+	}
+
+	offsetNum, err := strconv.Atoi(offsetParam)
+	if err != nil {
+		// ErrorResponse(w, http.StatusBadRequest, "offset must be a number")
+		return nil, err
+	}
+
+	return &offsetNum, nil
 }

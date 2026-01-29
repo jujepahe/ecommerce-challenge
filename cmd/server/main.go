@@ -37,11 +37,14 @@ func main() {
 
 	// Initialize handlers
 	prodRepo := storage.NewGORMProductRepo(db)
+	categoryRepo := storage.NewGORMCategoryRepo(db)
 	prodSvc := catalog.NewProductService(prodRepo)
+	categorySvc := catalog.NewCategoryService(categoryRepo)
 
 	// Set up routing
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /catalog", cataloghttp.ListProductHandler(prodSvc))
+	mux.HandleFunc("POST /category", cataloghttp.CreateCategoryHandler(categorySvc))
 
 	// Set up the HTTP server
 	srv := &http.Server{

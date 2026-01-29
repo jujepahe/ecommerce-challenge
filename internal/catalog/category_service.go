@@ -2,7 +2,6 @@ package catalog
 
 import (
 	"context"
-	"errors"
 	"fmt"
 )
 
@@ -31,17 +30,21 @@ type CreateCategoryCommand struct {
 
 func (c CreateCategoryCommand) Validate() error {
 	if c.Code == "" {
-		return errors.New("missing code param")
+		return NewValidationError("missing category code")
 	}
 
 	if c.Name == "" {
-		return errors.New("missing name param")
+		return NewValidationError("missing category name")
 	}
 
 	return nil
 }
 
 func (s *CategoryService) CreateCategory(ctx context.Context, params CreateCategoryCommand) error {
+	if err := params.Validate(); err != nil {
+		return err
+	}
+
 	category := NewCategory(params.Code, params.Name)
 
 	if err := s.categoryRepo.Create(ctx, category); err != nil {

@@ -53,3 +53,7 @@ func (r *GORMCategoryRepo) GetAllCategories(ctx context.Context) ([]catalog.Cate
 
 	return categories.ToCategoriesList(), nil
 }
+
+func (r *GORMCategoryRepo) Create(ctx context.Context, category catalog.Category) error {
+	return nil
+}
