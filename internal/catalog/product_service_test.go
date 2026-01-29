@@ -31,7 +31,7 @@ func TestService_ListProducts(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			prodRepo := storage.NewMemoryProductsRepo(tc.storedProds...)
 			svc := catalog.NewProductService(prodRepo)
-			res, err := svc.ListProducts(t.Context())
+			res, err := svc.ListProducts(t.Context(), nil)
 			require.NoError(t, err)
 
 			assert.Len(t, res.Products, len(tc.storedProds))

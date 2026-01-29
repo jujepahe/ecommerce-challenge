@@ -2,7 +2,6 @@ package storage
 
 import (
 	"context"
-	"fmt"
 
 	"github.com/mytheresa/go-hiring-challenge/internal/catalog"
 	"github.com/shopspring/decimal"
@@ -69,10 +68,8 @@ func NewGORMProductRepo(db *gorm.DB) *GORMProductRepo {
 }
 
 // List returns all products with its variants
-func (r *GORMProductRepo) List(ctx context.Context, criteria catalog.Criteria) ([]catalog.Product, error) {
-	fmt.Println(criteria.Offset, criteria.Limit)
+func (r *GORMProductRepo) List(ctx context.Context, criteria *catalog.Criteria) ([]catalog.Product, error) {
 	var products gormProductsList
-	// if err := r.db.Offset(criteria.Offset).Limit(criteria.Limit).Preload("Variants").Find(&products).Error; err != nil {
 	if err := applyGORMCriteria(r.db, criteria).Preload("Variants").Find(&products).Error; err != nil {
 		return nil, err
 	}
@@ -80,6 +77,10 @@ func (r *GORMProductRepo) List(ctx context.Context, criteria catalog.Criteria) (
 	return products.ToProductsList(), nil
 }
 
-func applyGORMCriteria(tx *gorm.DB, criteria catalog.Criteria) *gorm.DB {
-	return tx.Offset(criteria.Offset).Limit(criteria.Limit)
+func applyGORMCriteria(tx *gorm.DB, criteria *catalog.Criteria) *gorm.DB {
+	if criteria == nil {
+		return tx
+	}
+
+	return tx.Offset(criteria.Offset()).Limit(criteria.Limit())
 }

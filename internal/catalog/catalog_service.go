@@ -2,7 +2,6 @@ package catalog
 
 import (
 	"context"
-	"errors"
 	"fmt"
 )
 
@@ -23,10 +22,9 @@ type ListProductsQuery struct {
 	Limit  *int
 }
 
-func (s *CatalogService) ListProducts(ctx context.Context, query ListProductsQuery) (*ListProductsResponse, error) {
-	criteria, err := NewCriteria(query.Offset, query.Limit)
+func (s *CatalogService) ListProducts(ctx context.Context, query *ListProductsQuery) (*ListProductsResponse, error) {
+	criteria, err := CriteriaFromProductsQuery(query)
 	if err != nil {
-		fmt.Println(errors.As(fmt.Errorf("asdf %w", err), &ValidationError{}))
 		return nil, fmt.Errorf("building list products criteria: %w", err)
 	}
 

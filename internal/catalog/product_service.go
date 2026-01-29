@@ -9,7 +9,7 @@ import (
 
 // ProductRepository defines the contract for implementing a product repository.
 type ProductRepository interface {
-	List(ctx context.Context, criteria Criteria) ([]Product, error)
+	List(ctx context.Context, criteria *Criteria) ([]Product, error)
 }
 
 // ProductService implements the application logic of the product domain.
@@ -47,8 +47,8 @@ func newListProductsResponse(products []Product) *ListProductsResponse {
 }
 
 // ListProducts returns all existing products
-func (s *ProductService) ListProducts(ctx context.Context, query ListProductsQuery) (*ListProductsResponse, error) {
-	criteria, err := NewCriteria(query.Offset, query.Limit)
+func (s *ProductService) ListProducts(ctx context.Context, query *ListProductsQuery) (*ListProductsResponse, error) {
+	criteria, err := CriteriaFromProductsQuery(query)
 	if err != nil {
 		return nil, fmt.Errorf("building list products criteria: %w", err)
 	}

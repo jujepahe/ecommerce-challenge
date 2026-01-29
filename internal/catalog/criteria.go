@@ -1,33 +1,81 @@
 package catalog
 
+const (
+	defaultOffset = 0
+	defaultLimit  = 10
+	minLimit      = 1
+	maxLimit      = 100
+)
+
 type Criteria struct {
-	Offset int
-	Limit  int
+	offset int
+	limit  int
 }
 
-func NewCriteria(offset, limit *int) (Criteria, error) {
-	const (
-		defaultOffset = 0
-		defaultLimit  = 10
-		minLimit      = 1
-		maxLimit      = 100
-	)
+type options struct {
+	offset int
+	limit  int
+}
 
-	c := Criteria{
-		Offset: defaultOffset,
-		Limit:  defaultLimit,
-	}
+type Option func(o *options) error
 
-	if offset != nil {
-		c.Offset = *offset
-	}
-
-	if limit != nil {
-		if *limit < minLimit || *limit > maxLimit {
-			return Criteria{}, NewValidationError("limit must be between 1 and 100")
+func WithOffset(offset *int) Option {
+	return func(o *options) error {
+		if offset != nil {
+			o.offset = *offset
 		}
-		c.Limit = *limit
+		return nil
+	}
+}
+
+func WithLimit(limit *int) Option {
+	return func(o *options) error {
+		if limit == nil {
+			return nil
+		}
+
+		if *limit < minLimit || *limit > maxLimit {
+			return NewValidationError("limit must be between 1 and 100")
+		}
+
+		o.limit = *limit
+		return nil
+	}
+}
+
+func NewCriteria(optsFn ...Option) (*Criteria, error) {
+	opts := options{
+		offset: defaultOffset,
+		limit:  defaultLimit,
 	}
 
-	return c, nil
+	for _, o := range optsFn {
+		if err := o(&opts); err != nil {
+			return nil, err
+		}
+	}
+
+	return &Criteria{
+		offset: opts.offset,
+		limit:  opts.limit,
+	}, nil
+}
+
+func (c Criteria) Offset() int {
+	return c.offset
+}
+
+func (c Criteria) Limit() int {
+	return c.limit
+}
+
+func CriteriaFromProductsQuery(q *ListProductsQuery) (*Criteria, error) {
+	if q == nil {
+		return NewCriteria()
+	}
+
+	return NewCriteria(
+		WithOffset(q.Offset),
+		WithLimit(q.Limit),
+	)
 }

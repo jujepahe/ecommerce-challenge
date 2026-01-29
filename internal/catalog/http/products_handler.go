@@ -48,7 +48,7 @@ func ListProductHandler(service *catalog.ProductService) http.HandlerFunc {
 			return
 		}
 
-		res, err := service.ListProducts(r.Context(), catalog.ListProductsQuery{
+		res, err := service.ListProducts(r.Context(), &catalog.ListProductsQuery{
 			Offset: offset,
 			Limit:  limit,
 		})
