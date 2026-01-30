@@ -100,7 +100,7 @@ func TestService_ListProducts(t *testing.T) {
 				assert.Len(t, res.Products, len(tc.expected))
 				for i, sp := range tc.expected {
 					exists := slices.ContainsFunc(res.Products, func(p catalog.ListedProduct) bool {
-						return p.Code == sp.Code() && p.Price == sp.Price()
+						return p.Code == sp.Code() && p.Price == sp.Price().InexactFloat64()
 					})
 
 					assert.Truef(t, exists, "Missing expected product in index %d in response", i)
@@ -133,7 +133,7 @@ func TestService_ListProducts(t *testing.T) {
 func TestService_GetProduct(t *testing.T) {
 	var (
 		fake         = faker.New()
-		variantPrice = Pointer(decimal.New(fake.Int64(), fake.Int32()))
+		variantPrice = Pointer(decimal.New(fake.Int64Between(0, 20), -2))
 		testVariant  = NewVariantMother().Random().WithPrice(variantPrice).Build()
 		testProduct  = NewProductMother().Random().
 				WithVariants([]catalog.Variant{testVariant}).
@@ -157,12 +157,17 @@ func TestService_GetProduct(t *testing.T) {
 				},
 				productCode: "PROD001",
 				expected: &catalog.GetProductResponse{
-					Code: testProduct.Code(),
+					Code:  testProduct.Code(),
+					Price: testProduct.Price().InexactFloat64(),
+					Category: &catalog.DetailedProductCategory{
+						Code: testProduct.Category().Code(),
+						Name: testProduct.Category().Name(),
+					},
 					Variants: []catalog.DetailedProductVariant{
 						{
 							Name:  testVariant.Name(),
 							SKU:   testVariant.SKU(),
-							Price: *variantPrice,
+							Price: variantPrice.InexactFloat64(),
 						},
 					},
 				},

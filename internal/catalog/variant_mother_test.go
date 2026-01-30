@@ -20,7 +20,7 @@ func (m *VariantMother) Random() *VariantMother {
 	fake := faker.New()
 	m.name = fake.Car().Maker()
 	m.sku = fake.Car().Model()
-	m.price = Pointer(decimal.New(fake.Int64(), fake.Int32()))
+	m.price = Pointer(decimal.New(fake.Int64Between(0, 20), -2))
 	return m
 }
 

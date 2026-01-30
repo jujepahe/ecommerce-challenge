@@ -25,6 +25,24 @@ func NewCategoryService(cr CategoryRepository) *CategoryService {
 	}
 }
 
+type ListCategoriesResponse struct {
+	Categories []ListedCategory `json:"categories"`
+}
+
+type ListedCategory struct {
+	Code string `json:"code"`
+	Name string `json:"name"`
+}
+
+func (s *CategoryService) ListCategories(ctx context.Context) (*ListCategoriesResponse, error) {
+	categories, err := s.categoryRepo.List(ctx)
+	if err != nil {
+		return nil, fmt.Errorf("listing categories: %w", err)
+	}
+
+	return newListCategoriesResponse(categories), err
+}
+
 // CreateCategoryCommand defines the params needed to create a category
 type CreateCategoryCommand struct {
 	Code string
@@ -55,4 +73,19 @@ func (s *CategoryService) CreateCategory(ctx context.Context, params CreateCateg
 	}
 
 	return nil
+}
+
+func newListCategoriesResponse(categories []Category) *ListCategoriesResponse {
+	listedCategories := make([]ListedCategory, len(categories))
+
+	for i, c := range categories {
+		listedCategories[i] = ListedCategory{
+			Code: c.Code(),
+			Name: c.Name(),
+		}
+	}
+
+	return &ListCategoriesResponse{
+		Categories: listedCategories,
+	}
 }

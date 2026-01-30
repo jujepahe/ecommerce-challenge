@@ -3,8 +3,6 @@ package catalog
 import (
 	"context"
 	"fmt"
-
-	"github.com/shopspring/decimal"
 )
 
 // ProductRepository defines the contract for implementing a product repository.
@@ -27,19 +25,19 @@ func NewProductService(pr ProductRepository) *ProductService {
 
 // ListedProduct represents a product in a listing context.
 type ListedProduct struct {
-	Code  string
-	Price decimal.Decimal
+	Code  string  `json:"code"`
+	Price float64 `json:"price"`
 }
 
 // ListProductsResponse defines the product's service list use case response.
 type ListProductsResponse struct {
-	Products []ListedProduct
+	Products []ListedProduct `json:"products"`
 }
 
 func newListProductsResponse(products []Product) *ListProductsResponse {
 	listedProducts := make([]ListedProduct, len(products))
 	for i, p := range products {
-		listedProducts[i] = ListedProduct{Code: p.Code(), Price: p.Price()}
+		listedProducts[i] = ListedProduct{Code: p.Code(), Price: p.Price().InexactFloat64()}
 	}
 
 	return &ListProductsResponse{
@@ -63,20 +61,21 @@ func (s *ProductService) ListProducts(ctx context.Context, query *ListProductsQu
 }
 
 type GetProductResponse struct {
-	Code     string
-	Category *DetailedProductCategory
-	Variants []DetailedProductVariant
+	Code     string                   `json:"code"`
+	Price    float64                  `json:"price"`
+	Category *DetailedProductCategory `json:"category"`
+	Variants []DetailedProductVariant `json:"variants"`
 }
 
 type DetailedProductCategory struct {
-	Code string
-	Name string
+	Code string `json:"code"`
+	Name string `json:"name"`
 }
 
 type DetailedProductVariant struct {
-	Name  string
-	SKU   string
-	Price decimal.Decimal
+	Name  string  `json:"name"`
+	SKU   string  `json:"sku"`
+	Price float64 `json:"price"`
 }
 
 func newDetailedProductResponse(p *Product) *GetProductResponse {
@@ -85,7 +84,7 @@ func newDetailedProductResponse(p *Product) *GetProductResponse {
 		variants[i] = DetailedProductVariant{
 			Name:  v.Name(),
 			SKU:   v.SKU(),
-			Price: v.Price(*p),
+			Price: v.Price(*p).InexactFloat64(),
 		}
 	}
 
@@ -99,6 +98,7 @@ func newDetailedProductResponse(p *Product) *GetProductResponse {
 
 	return &GetProductResponse{
 		Code:     p.Code(),
+		Price:    p.Price().InexactFloat64(),
 		Variants: variants,
 		Category: category,
 	}

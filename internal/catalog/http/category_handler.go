@@ -7,6 +7,18 @@ import (
 	"github.com/mytheresa/go-hiring-challenge/internal/catalog"
 )
 
+func ListCategoriesHandler(service *catalog.CategoryService) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		res, err := service.ListCategories(r.Context())
+		if err != nil {
+			ErrorResponseFromError(w, err)
+			return
+		}
+
+		OKResponse(w, res)
+	}
+}
+
 func CreateCategoryHandler(service *catalog.CategoryService) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		type createCategoryBody struct {
