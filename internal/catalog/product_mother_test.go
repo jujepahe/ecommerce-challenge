@@ -26,7 +26,7 @@ func (m *ProductMother) Random() *ProductMother {
 	}
 
 	m.code = fake.Car().Plate()
-	m.price = decimal.New(fake.Int64Between(0, 20), -2)
+	m.price = decimal.New(fake.Int64Between(0, 20), 1)
 	m.variants = variants
 	m.category = Pointer(NewCategoryMother().Build())
 
@@ -35,6 +35,16 @@ func (m *ProductMother) Random() *ProductMother {
 
 func (m *ProductMother) WithCode(code string) *ProductMother {
 	m.code = code
+	return m
+}
+
+func (m *ProductMother) WithCategory(category *catalog.Category) *ProductMother {
+	m.category = category
+	return m
+}
+
+func (m *ProductMother) WithPrice(price decimal.Decimal) *ProductMother {
+	m.price = price
 	return m
 }
 

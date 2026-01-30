@@ -18,8 +18,9 @@ func NewCatalogService(pr ProductRepository, cr CategoryRepository) *CatalogServ
 }
 
 type ListProductsQuery struct {
-	Offset *int
-	Limit  *int
+	Offset  *int
+	Limit   *int
+	Filters []Filter
 }
 
 func (s *CatalogService) ListProducts(ctx context.Context, query *ListProductsQuery) (*ListProductsResponse, error) {

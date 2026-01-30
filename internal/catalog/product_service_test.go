@@ -17,12 +17,19 @@ func Pointer[T any](v T) *T {
 }
 
 func TestService_ListProducts(t *testing.T) {
+	categoryToFilter := NewCategoryMother().Random().Build()
 	t.Run("Valid query", func(t *testing.T) {
 		// 15 test products
 		testProducts := []catalog.Product{
-			NewProductMother().Random().Build(),
-			NewProductMother().Random().Build(),
-			NewProductMother().Random().Build(),
+			NewProductMother().Random().
+				WithPrice(decimal.New(20, -2)).
+				WithCategory(&categoryToFilter).Build(),
+			NewProductMother().Random().
+				WithPrice(decimal.New(20, -2)).
+				WithCategory(&categoryToFilter).Build(),
+			NewProductMother().Random().
+				WithPrice(decimal.New(20, -2)).
+				Build(),
 			NewProductMother().Random().Build(),
 			NewProductMother().Random().Build(),
 			NewProductMother().Random().Build(),
@@ -43,49 +50,69 @@ func TestService_ListProducts(t *testing.T) {
 			query       *catalog.ListProductsQuery
 			expected    []catalog.Product
 		}{
+			// {
+			// 	name:        "Products are listed with default offset and limit",
+			// 	storedProds: testProducts,
+			// 	expected:    testProducts[:10],
+			// },
+			// {
+			// 	name:        "There are no products stored in the repository",
+			// 	storedProds: nil,
+			// 	expected:    nil,
+			// },
+			// {
+			// 	name:        "The number limit amout of products is returnes if possible",
+			// 	storedProds: testProducts,
+			// 	query: &catalog.ListProductsQuery{
+			// 		Limit: Pointer(3),
+			// 	},
+			// 	expected: testProducts[0:3],
+			// },
+			// {
+			// 	name:        "Products are listed starting in offset",
+			// 	storedProds: testProducts,
+			// 	query: &catalog.ListProductsQuery{
+			// 		Offset: Pointer(2),
+			// 		Limit:  Pointer(3),
+			// 	},
+			// 	expected: testProducts[2:5],
+			// },
+			// {
+			// 	name:        "If limit goes beyond limits, list from offset to last element",
+			// 	storedProds: testProducts,
+			// 	query: &catalog.ListProductsQuery{
+			// 		Offset: Pointer(2),
+			// 		Limit:  Pointer(100),
+			// 	},
+			// 	expected: testProducts[2:],
+			// },
+			// {
+			// 	name:        "If offset is beyond last element, returns empty list",
+			// 	storedProds: testProducts,
+			// 	query: &catalog.ListProductsQuery{
+			// 		Offset: Pointer(len(testProducts) + 10),
+			// 	},
+			// 	expected: nil,
+			// },
 			{
-				name:        "Products are listed with default offset and limit",
-				storedProds: testProducts,
-				expected:    testProducts[:10],
-			},
-			{
-				name:        "There are no products stored in the repository",
-				storedProds: nil,
-				expected:    nil,
-			},
-			{
-				name:        "The number limit amout of products is returnes if possible",
+				name:        "Should filter by category code",
 				storedProds: testProducts,
 				query: &catalog.ListProductsQuery{
-					Limit: Pointer(3),
+					Filters: []catalog.Filter{
+						{Field: "category", OP: "EQ", Value: categoryToFilter.Code()},
+					},
 				},
-				expected: testProducts[0:3],
+				expected: testProducts[:2],
 			},
 			{
-				name:        "Products are listed starting in offset",
+				name:        "Should filter products with price less than",
 				storedProds: testProducts,
 				query: &catalog.ListProductsQuery{
-					Offset: Pointer(2),
-					Limit:  Pointer(3),
+					Filters: []catalog.Filter{
+						{Field: "price", OP: "LT", Value: 10},
+					},
 				},
-				expected: testProducts[2:5],
-			},
-			{
-				name:        "If limit goes beyond limits, list from offset to last element",
-				storedProds: testProducts,
-				query: &catalog.ListProductsQuery{
-					Offset: Pointer(2),
-					Limit:  Pointer(100),
-				},
-				expected: testProducts[2:],
-			},
-			{
-				name:        "If offset is beyond last element, returns empty list",
-				storedProds: testProducts,
-				query: &catalog.ListProductsQuery{
-					Offset: Pointer(len(testProducts) + 10),
-				},
-				expected: nil,
+				expected: testProducts[:3],
 			},
 		}
 

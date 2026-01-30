@@ -79,6 +79,7 @@ func NewGORMProductRepo(db *gorm.DB) *GORMProductRepo {
 // List returns all products with its variants
 func (r *GORMProductRepo) List(ctx context.Context, criteria *catalog.Criteria) ([]catalog.Product, error) {
 	var products gormProductsList
+
 	if err := applyGORMCriteria(r.db, criteria).Preload("Variants").Find(&products).Error; err != nil {
 		return nil, err
 	}
@@ -104,6 +105,21 @@ func (r *GORMProductRepo) GetByCode(ctx context.Context, code string) (*catalog.
 func applyGORMCriteria(tx *gorm.DB, criteria *catalog.Criteria) *gorm.DB {
 	if criteria == nil {
 		return tx
+	}
+
+	for _, f := range criteria.Filters() {
+		if f.Field == "category" {
+			tx = tx.Joins("JOIN categories c ON c.id = products.category_id")
+
+			if f.OP == "EQ" {
+				tx = tx.Where("c.code = ?", f.Value)
+			}
+		}
+		if f.Field == "price" {
+			if f.OP == "LT" {
+				tx = tx.Where("price < ?", f.Value)
+			}
+		}
 	}
 
 	return tx.Offset(criteria.Offset()).Limit(criteria.Limit())

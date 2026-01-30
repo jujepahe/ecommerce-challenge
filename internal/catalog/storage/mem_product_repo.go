@@ -34,9 +34,16 @@ func (r *MemoryProductsRepo) List(ctx context.Context, criteria *catalog.Criteri
 		return []catalog.Product{}, nil
 	}
 
-	lastResult := min(criteria.Offset()+criteria.Limit(), len(r.data))
+	filteredData := make([]catalog.Product, 0, len(r.data))
+	for _, p := range r.data {
+		if r.matchCriteria(p, criteria) {
+			filteredData = append(filteredData, p)
+		}
+	}
 
-	return r.data[criteria.Offset():lastResult], nil
+	lastResult := min(criteria.Offset()+criteria.Limit(), len(filteredData))
+
+	return filteredData[criteria.Offset():lastResult], nil
 }
 
 func (r *MemoryProductsRepo) GetByCode(ctx context.Context, code string) (*catalog.Product, error) {
@@ -50,4 +57,24 @@ func (r *MemoryProductsRepo) GetByCode(ctx context.Context, code string) (*catal
 	}
 
 	return nil, catalog.NewNotFoundErrorf("product with code %q not found", code)
+}
+
+func (r *MemoryProductsRepo) matchCriteria(product catalog.Product, criteria *catalog.Criteria) bool {
+	for _, filter := range criteria.Filters() {
+		switch filter.Field {
+		case "category":
+			if product.Category() == nil {
+				return false
+			}
+			if product.Category().Code() != filter.Value {
+				return false
+			}
+		case "price":
+			if product.Price().InexactFloat64() >= float64(filter.Value.(int)) {
+				return false
+			}
+		}
+	}
+
+	return true
 }
