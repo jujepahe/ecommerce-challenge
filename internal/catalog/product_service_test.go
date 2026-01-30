@@ -4,8 +4,10 @@ import (
 	"slices"
 	"testing"
 
+	"github.com/jaswdr/faker"
 	"github.com/mytheresa/go-hiring-challenge/internal/catalog"
 	"github.com/mytheresa/go-hiring-challenge/internal/catalog/storage"
+	"github.com/shopspring/decimal"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -123,6 +125,59 @@ func TestService_ListProducts(t *testing.T) {
 				res, err := catalog.NewProductService(prodRepo).ListProducts(t.Context(), tc.query)
 				assert.ErrorAs(t, err, &catalog.ValidationError{})
 				assert.Nil(t, res)
+			})
+		}
+	})
+}
+
+func TestService_GetProduct(t *testing.T) {
+	var (
+		fake         = faker.New()
+		variantPrice = Pointer(decimal.New(fake.Int64(), fake.Int32()))
+		testVariant  = NewVariantMother().Random().WithPrice(variantPrice).Build()
+		testProduct  = NewProductMother().Random().
+				WithVariants([]catalog.Variant{testVariant}).
+				WithCode("PROD001").
+				Build()
+	)
+
+	t.Run("Sucessfull cases", func(t *testing.T) {
+		testCases := []struct {
+			name        string
+			storedProds []catalog.Product
+			productCode string
+			expected    *catalog.GetProductResponse
+		}{
+			{
+				name: "Expected catalog is returned",
+				storedProds: []catalog.Product{
+					NewProductMother().Random().Build(),
+					testProduct,
+					NewProductMother().Random().Build(),
+				},
+				productCode: "PROD001",
+				expected: &catalog.GetProductResponse{
+					Code: testProduct.Code(),
+					Variants: []catalog.DetailedProductVariant{
+						{
+							Name:  testVariant.Name(),
+							SKU:   testVariant.SKU(),
+							Price: *variantPrice,
+						},
+					},
+				},
+			},
+		}
+
+		for _, tc := range testCases {
+			t.Run(tc.name, func(t *testing.T) {
+				prodRepo := storage.NewMemoryProductsRepo(tc.storedProds...)
+				svc := catalog.NewProductService(prodRepo)
+
+				res, err := svc.GetByCode(t.Context(), testProduct.Code())
+				require.NoError(t, err)
+
+				assert.Equal(t, tc.expected, res)
 			})
 		}
 	})

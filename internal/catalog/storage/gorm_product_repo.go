@@ -2,6 +2,7 @@ package storage
 
 import (
 	"context"
+	"errors"
 
 	"github.com/mytheresa/go-hiring-challenge/internal/catalog"
 	"github.com/shopspring/decimal"
@@ -9,10 +10,12 @@ import (
 )
 
 type gormProduct struct {
-	ID       uint            `gorm:"primaryKey"`
-	Code     string          `gorm:"uniqueIndex;not null"`
-	Price    decimal.Decimal `gorm:"type:decimal(10,2);not null"`
-	Variants []gormVariant   `gorm:"foreignKey:ProductID"`
+	ID         uint            `gorm:"primaryKey"`
+	Code       string          `gorm:"uniqueIndex;not null"`
+	Price      decimal.Decimal `gorm:"type:decimal(10,2);not null"`
+	Variants   []gormVariant   `gorm:"foreignKey:ProductID"`
+	CategoryID uint
+	Category   *gormCategory `gorm:"foreignKey:CategoryID"`
 }
 
 func (p *gormProduct) TableName() string {
@@ -25,15 +28,21 @@ func (p gormProduct) ToProduct() catalog.Product {
 		variants[i] = v.ToVariant()
 	}
 
-	return catalog.NewProduct(p.Code, p.Price, variants)
+	var category *catalog.Category
+	if p.Category != nil {
+		c := p.Category.ToCategory()
+		category = &c
+	}
+
+	return catalog.NewProduct(p.Code, p.Price, variants, category)
 }
 
 type gormVariant struct {
-	ID        uint            `gorm:"primaryKey"`
-	ProductID uint            `gorm:"not null"`
-	Name      string          `gorm:"not null"`
-	SKU       string          `gorm:"uniqueIndex;not null"`
-	Price     decimal.Decimal `gorm:"type:decimal(10,2);null"`
+	ID        uint             `gorm:"primaryKey"`
+	ProductID uint             `gorm:"not null"`
+	Name      string           `gorm:"not null"`
+	SKU       string           `gorm:"uniqueIndex;not null"`
+	Price     *decimal.Decimal `gorm:"type:decimal(10,2);null"`
 }
 
 func (v gormVariant) TableName() string {
@@ -75,6 +84,21 @@ func (r *GORMProductRepo) List(ctx context.Context, criteria *catalog.Criteria) 
 	}
 
 	return products.ToProductsList(), nil
+}
+
+// GetByCode returns product with its variants. If not found, returns catalog.NotFoundError.
+func (r *GORMProductRepo) GetByCode(ctx context.Context, code string) (*catalog.Product, error) {
+	var product *gormProduct
+	if err := r.db.Preload("Variants").Preload("Category").Where("code = ?", code).First(&product).Error; err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return nil, catalog.NewNotFoundErrorf("product with code %q not found", code)
+		}
+		return nil, err
+	}
+
+	p := product.ToProduct()
+
+	return &p, nil
 }
 
 func applyGORMCriteria(tx *gorm.DB, criteria *catalog.Criteria) *gorm.DB {

@@ -10,6 +10,7 @@ import (
 // ProductRepository defines the contract for implementing a product repository.
 type ProductRepository interface {
 	List(ctx context.Context, criteria *Criteria) ([]Product, error)
+	GetByCode(ctx context.Context, code string) (*Product, error)
 }
 
 // ProductService implements the application logic of the product domain.
@@ -59,4 +60,55 @@ func (s *ProductService) ListProducts(ctx context.Context, query *ListProductsQu
 	}
 
 	return newListProductsResponse(products), nil
+}
+
+type GetProductResponse struct {
+	Code     string
+	Category *DetailedProductCategory
+	Variants []DetailedProductVariant
+}
+
+type DetailedProductCategory struct {
+	Code string
+	Name string
+}
+
+type DetailedProductVariant struct {
+	Name  string
+	SKU   string
+	Price decimal.Decimal
+}
+
+func newDetailedProductResponse(p *Product) *GetProductResponse {
+	variants := make([]DetailedProductVariant, len(p.variants))
+	for i, v := range p.variants {
+		variants[i] = DetailedProductVariant{
+			Name:  v.Name(),
+			SKU:   v.SKU(),
+			Price: v.Price(*p),
+		}
+	}
+
+	var category *DetailedProductCategory
+	if p.Category() != nil {
+		category = &DetailedProductCategory{
+			Code: p.Category().Code(),
+			Name: p.Category().Name(),
+		}
+	}
+
+	return &GetProductResponse{
+		Code:     p.Code(),
+		Variants: variants,
+		Category: category,
+	}
+}
+
+func (s *ProductService) GetByCode(ctx context.Context, code string) (*GetProductResponse, error) {
+	p, err := s.productRepo.GetByCode(ctx, code)
+	if err != nil {
+		return nil, err
+	}
+
+	return newDetailedProductResponse(p), nil
 }

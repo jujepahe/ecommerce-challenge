@@ -10,14 +10,16 @@ type Product struct {
 	code     string
 	price    decimal.Decimal
 	variants []Variant
+	category *Category
 }
 
 // NewProduct creates a new Prodcut
-func NewProduct(code string, price decimal.Decimal, variants []Variant) Product {
+func NewProduct(code string, price decimal.Decimal, variants []Variant, category *Category) Product {
 	return Product{
 		code:     code,
 		price:    price,
 		variants: variants,
+		category: category,
 	}
 }
 
@@ -34,4 +36,9 @@ func (p Product) Price() decimal.Decimal {
 // Variants returns product variants
 func (p Product) Variants() []Variant {
 	return p.variants
+}
+
+// Category returns product variants
+func (p Product) Category() *Category {
+	return p.category
 }

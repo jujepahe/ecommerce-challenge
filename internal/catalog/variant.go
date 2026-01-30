@@ -6,16 +6,36 @@ import "github.com/shopspring/decimal"
 // It includes a unique name, SKU, and an optional price.
 // Variants can be used to represent different configurations or options for a product.
 type Variant struct {
-	Name  string
-	SKU   string
-	Price decimal.Decimal
+	name  string
+	sku   string
+	price *decimal.Decimal
 }
 
-// NewVariant initialized a product variant
-func NewVariant(name, sku string, price decimal.Decimal) Variant {
+// NewVariant initializes a product variant.
+func NewVariant(name, sku string, price *decimal.Decimal) Variant {
 	return Variant{
-		Name:  name,
-		SKU:   sku,
-		Price: price,
+		name:  name,
+		sku:   sku,
+		price: price,
 	}
+}
+
+// Name returns variant name.
+func (v *Variant) Name() string {
+	return v.name
+}
+
+// SKU returns variant SKU.
+func (v *Variant) SKU() string {
+	return v.sku
+}
+
+// Price returns the variant price. If it does not have a price,
+// returns the prodcut price.
+func (v *Variant) Price(p Product) decimal.Decimal {
+	if v.price == nil {
+		return p.Price()
+	}
+
+	return *v.price
 }

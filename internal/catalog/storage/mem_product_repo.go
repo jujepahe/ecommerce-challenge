@@ -38,3 +38,16 @@ func (r *MemoryProductsRepo) List(ctx context.Context, criteria *catalog.Criteri
 
 	return r.data[criteria.Offset():lastResult], nil
 }
+
+func (r *MemoryProductsRepo) GetByCode(ctx context.Context, code string) (*catalog.Product, error) {
+	r.mu.RLock()
+	defer r.mu.RUnlock()
+
+	for _, p := range r.data {
+		if p.Code() == code {
+			return &p, nil
+		}
+	}
+
+	return nil, catalog.NewNotFoundErrorf("product with code %q not found", code)
+}

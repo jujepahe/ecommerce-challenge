@@ -7,7 +7,10 @@ import (
 )
 
 type ProductMother struct {
-	product catalog.Product
+	code     string
+	variants []catalog.Variant
+	price    decimal.Decimal
+	category *catalog.Category
 }
 
 func NewProductMother() *ProductMother {
@@ -22,11 +25,24 @@ func (m *ProductMother) Random() *ProductMother {
 		variants[i] = NewVariantMother().Random().Build()
 	}
 
-	m.product = catalog.NewProduct(fake.UUID().V4(), decimal.New(fake.Int64Between(0, 2000), 1), variants)
+	m.code = fake.Car().Plate()
+	m.price = decimal.New(fake.Int64Between(0, 2000), 1)
+	m.variants = variants
+	m.category = Pointer(NewCategoryMother().Build())
 
 	return m
 }
 
+func (m *ProductMother) WithCode(code string) *ProductMother {
+	m.code = code
+	return m
+}
+
+func (m *ProductMother) WithVariants(variants []catalog.Variant) *ProductMother {
+	m.variants = variants
+	return m
+}
+
 func (m *ProductMother) Build() catalog.Product {
-	return m.product
+	return catalog.NewProduct(m.code, m.price, m.variants, m.category)
 }

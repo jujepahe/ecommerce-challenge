@@ -61,6 +61,19 @@ func ListProductHandler(service *catalog.ProductService) http.HandlerFunc {
 	}
 }
 
+func GetProductHandler(service *catalog.ProductService) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		code := r.PathValue("code")
+		res, err := service.GetByCode(r.Context(), code)
+		if err != nil {
+			ErrorResponseFromError(w, err)
+			return
+		}
+
+		OKResponse(w, res)
+	}
+}
+
 func getIntQueryParam(r *http.Request, param string) (*int, error) {
 	offsetParam := r.URL.Query().Get(param)
 
