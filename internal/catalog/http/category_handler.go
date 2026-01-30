@@ -4,10 +4,10 @@ import (
 	"encoding/json"
 	"net/http"
 
-	"github.com/mytheresa/go-hiring-challenge/internal/catalog"
+	"github.com/mytheresa/go-hiring-challenge/internal/catalog/category"
 )
 
-func ListCategoriesHandler(service *catalog.CategoryService) http.HandlerFunc {
+func ListCategoriesHandler(service *category.Service) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		res, err := service.ListCategories(r.Context())
 		if err != nil {
@@ -19,7 +19,7 @@ func ListCategoriesHandler(service *catalog.CategoryService) http.HandlerFunc {
 	}
 }
 
-func CreateCategoryHandler(service *catalog.CategoryService) http.HandlerFunc {
+func CreateCategoryHandler(service *category.Service) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		type createCategoryBody struct {
 			Code string `json:"code"`
@@ -34,7 +34,7 @@ func CreateCategoryHandler(service *catalog.CategoryService) http.HandlerFunc {
 		}
 		defer r.Body.Close()
 
-		err := service.CreateCategory(r.Context(), catalog.CreateCategoryCommand{
+		err := service.CreateCategory(r.Context(), category.CreateCategoryCommand{
 			Code: body.Code,
 			Name: body.Name,
 		})

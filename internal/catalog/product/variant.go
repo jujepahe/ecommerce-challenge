@@ -1,4 +1,4 @@
-package catalog
+package product
 
 import "github.com/shopspring/decimal"
 

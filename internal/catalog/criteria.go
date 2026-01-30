@@ -94,15 +94,3 @@ func NewCriteria(optsFn ...Option) (*Criteria, error) {
 		filters: opts.filters,
 	}, nil
 }
-
-func CriteriaFromProductsQuery(q *ListProductsQuery) (*Criteria, error) {
-	if q == nil {
-		return NewCriteria()
-	}
-
-	return NewCriteria(
-		WithOffset(q.Offset),
-		WithLimit(q.Limit),
-		WithFilters(q.Filters),
-	)
-}

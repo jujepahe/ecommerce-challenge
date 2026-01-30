@@ -1,26 +1,34 @@
-package catalog
+package product
 
 import (
 	"context"
 	"fmt"
+
+	"github.com/mytheresa/go-hiring-challenge/internal/catalog"
 )
 
-// ProductRepository defines the contract for implementing a product repository.
-type ProductRepository interface {
-	List(ctx context.Context, criteria *Criteria) ([]Product, error)
+// Repository defines the contract for implementing a product repository.
+type Repository interface {
+	List(ctx context.Context, criteria *catalog.Criteria) ([]Product, error)
 	GetByCode(ctx context.Context, code string) (*Product, error)
 }
 
-// ProductService implements the application logic of the product domain.
-type ProductService struct {
-	productRepo ProductRepository
+// Service implements the application logic of the product domain.
+type Service struct {
+	productRepo Repository
 }
 
-// NewProductService instantiates a product service.
-func NewProductService(pr ProductRepository) *ProductService {
-	return &ProductService{
+// NewService instantiates a product service.
+func NewService(pr Repository) *Service {
+	return &Service{
 		productRepo: pr,
 	}
+}
+
+type ListProductsQuery struct {
+	Offset  *int
+	Limit   *int
+	Filters []catalog.Filter
 }
 
 // ListedProduct represents a product in a listing context.
@@ -46,8 +54,8 @@ func newListProductsResponse(products []Product) *ListProductsResponse {
 }
 
 // ListProducts returns all existing products
-func (s *ProductService) ListProducts(ctx context.Context, query *ListProductsQuery) (*ListProductsResponse, error) {
-	criteria, err := CriteriaFromProductsQuery(query)
+func (s *Service) ListProducts(ctx context.Context, query *ListProductsQuery) (*ListProductsResponse, error) {
+	criteria, err := buildCriteriaFromQuery(query)
 	if err != nil {
 		return nil, fmt.Errorf("building list products criteria: %w", err)
 	}
@@ -104,11 +112,23 @@ func newDetailedProductResponse(p *Product) *GetProductResponse {
 	}
 }
 
-func (s *ProductService) GetByCode(ctx context.Context, code string) (*GetProductResponse, error) {
+func (s *Service) GetByCode(ctx context.Context, code string) (*GetProductResponse, error) {
 	p, err := s.productRepo.GetByCode(ctx, code)
 	if err != nil {
 		return nil, err
 	}
 
 	return newDetailedProductResponse(p), nil
+}
+
+func buildCriteriaFromQuery(q *ListProductsQuery) (*catalog.Criteria, error) {
+	if q == nil {
+		return catalog.NewCriteria()
+	}
+
+	return catalog.NewCriteria(
+		catalog.WithOffset(q.Offset),
+		catalog.WithLimit(q.Limit),
+		catalog.WithFilters(q.Filters),
+	)
 }

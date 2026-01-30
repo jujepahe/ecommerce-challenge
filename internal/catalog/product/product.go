@@ -1,6 +1,7 @@
-package catalog
+package product
 
 import (
+	"github.com/mytheresa/go-hiring-challenge/internal/catalog/category"
 	"github.com/shopspring/decimal"
 )
 
@@ -10,11 +11,11 @@ type Product struct {
 	code     string
 	price    decimal.Decimal
 	variants []Variant
-	category *Category
+	category *category.Category
 }
 
-// NewProduct creates a new Prodcut
-func NewProduct(code string, price decimal.Decimal, variants []Variant, category *Category) Product {
+// New creates a new Prodcut
+func New(code string, price decimal.Decimal, variants []Variant, category *category.Category) Product {
 	return Product{
 		code:     code,
 		price:    price,
@@ -39,6 +40,6 @@ func (p Product) Variants() []Variant {
 }
 
 // Category returns product variants
-func (p Product) Category() *Category {
+func (p Product) Category() *category.Category {
 	return p.category
 }

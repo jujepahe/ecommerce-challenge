@@ -1,11 +1,11 @@
-package catalog
+package category
 
 type Category struct {
 	code string
 	name string
 }
 
-func NewCategory(code string, name string) Category {
+func New(code string, name string) Category {
 	return Category{
 		code: code,
 		name: name,

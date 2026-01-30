@@ -5,6 +5,8 @@ import (
 	"errors"
 
 	"github.com/mytheresa/go-hiring-challenge/internal/catalog"
+	"github.com/mytheresa/go-hiring-challenge/internal/catalog/category"
+	"github.com/mytheresa/go-hiring-challenge/internal/catalog/product"
 	"github.com/shopspring/decimal"
 	"gorm.io/gorm"
 )
@@ -22,19 +24,19 @@ func (p *gormProduct) TableName() string {
 	return "products"
 }
 
-func (p gormProduct) ToProduct() catalog.Product {
-	variants := make([]catalog.Variant, len(p.Variants))
+func (p gormProduct) ToProduct() product.Product {
+	variants := make([]product.Variant, len(p.Variants))
 	for i, v := range p.Variants {
 		variants[i] = v.ToVariant()
 	}
 
-	var category *catalog.Category
+	var category *category.Category
 	if p.Category != nil {
 		c := p.Category.ToCategory()
 		category = &c
 	}
 
-	return catalog.NewProduct(p.Code, p.Price, variants, category)
+	return product.New(p.Code, p.Price, variants, category)
 }
 
 type gormVariant struct {
@@ -49,14 +51,14 @@ func (v gormVariant) TableName() string {
 	return "product_variants"
 }
 
-func (v gormVariant) ToVariant() catalog.Variant {
-	return catalog.NewVariant(v.Name, v.SKU, v.Price)
+func (v gormVariant) ToVariant() product.Variant {
+	return product.NewVariant(v.Name, v.SKU, v.Price)
 }
 
 type gormProductsList []gormProduct
 
-func (pl gormProductsList) ToProductsList() []catalog.Product {
-	products := make([]catalog.Product, len(pl))
+func (pl gormProductsList) ToProductsList() []product.Product {
+	products := make([]product.Product, len(pl))
 	for i, p := range pl {
 		products[i] = p.ToProduct()
 	}
@@ -77,7 +79,7 @@ func NewGORMProductRepo(db *gorm.DB) *GORMProductRepo {
 }
 
 // List returns all products with its variants
-func (r *GORMProductRepo) List(ctx context.Context, criteria *catalog.Criteria) ([]catalog.Product, error) {
+func (r *GORMProductRepo) List(ctx context.Context, criteria *catalog.Criteria) ([]product.Product, error) {
 	var products gormProductsList
 
 	if err := applyGORMCriteria(r.db, criteria).Preload("Variants").Find(&products).Error; err != nil {
@@ -87,8 +89,8 @@ func (r *GORMProductRepo) List(ctx context.Context, criteria *catalog.Criteria) 
 	return products.ToProductsList(), nil
 }
 
-// GetByCode returns product with its variants. If not found, returns catalog.NotFoundError.
-func (r *GORMProductRepo) GetByCode(ctx context.Context, code string) (*catalog.Product, error) {
+// GetByCode returns product with its variants. If not found, returns product.NotFoundError.
+func (r *GORMProductRepo) GetByCode(ctx context.Context, code string) (*product.Product, error) {
 	var product *gormProduct
 	if err := r.db.Preload("Variants").Preload("Category").Where("code = ?", code).First(&product).Error; err != nil {
 		if errors.Is(err, gorm.ErrRecordNotFound) {

@@ -5,18 +5,19 @@ import (
 	"sync"
 
 	"github.com/mytheresa/go-hiring-challenge/internal/catalog"
+	"github.com/mytheresa/go-hiring-challenge/internal/catalog/category"
 )
 
 // MemoryCategoryRepo defines an in memory implementation of Category's repository for testing purposes.
 // It's imlementes usign a map to simplify current use cases.
 type MemoryCategoryRepo struct {
-	data map[string]catalog.Category
+	data map[string]category.Category
 	mu   *sync.RWMutex
 }
 
 // NewMemoryCategoryRepo returns and instance of MemoryCategoryRepo.
-func NewMemoryCategoryRepo(categories ...catalog.Category) *MemoryCategoryRepo {
-	data := make(map[string]catalog.Category, len(categories))
+func NewMemoryCategoryRepo(categories ...category.Category) *MemoryCategoryRepo {
+	data := make(map[string]category.Category, len(categories))
 
 	for _, c := range categories {
 		data[c.Code()] = c
@@ -28,7 +29,7 @@ func NewMemoryCategoryRepo(categories ...catalog.Category) *MemoryCategoryRepo {
 	}
 }
 
-func (r *MemoryCategoryRepo) Create(ctx context.Context, category catalog.Category) error {
+func (r *MemoryCategoryRepo) Create(ctx context.Context, category category.Category) error {
 	r.mu.Lock()
 	defer r.mu.Unlock()
 
@@ -43,11 +44,11 @@ func (r *MemoryCategoryRepo) Create(ctx context.Context, category catalog.Catego
 }
 
 // List returns all categorys.
-func (r *MemoryCategoryRepo) List(ctx context.Context) ([]catalog.Category, error) {
+func (r *MemoryCategoryRepo) List(ctx context.Context) ([]category.Category, error) {
 	r.mu.RLock()
 	defer r.mu.RUnlock()
 
-	categories := make([]catalog.Category, 0, len(r.data))
+	categories := make([]category.Category, 0, len(r.data))
 	for _, p := range r.data {
 		categories = append(categories, p)
 	}

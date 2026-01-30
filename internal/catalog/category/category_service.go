@@ -1,26 +1,28 @@
-package catalog
+package category
 
 import (
 	"context"
 	"fmt"
+
+	"github.com/mytheresa/go-hiring-challenge/internal/catalog"
 )
 
-// CategoryRepository defines the contract for implementing a category repository.
-type CategoryRepository interface {
+// Repository defines the contract for implementing a category repository.
+type Repository interface {
 	// List returns all categories
 	List(ctx context.Context) ([]Category, error)
 	// Create creates a category in repository
 	Create(ctx context.Context, category Category) error
 }
 
-// CategoryService implements the business logic related to categories.
-type CategoryService struct {
-	categoryRepo CategoryRepository
+// Service implements the business logic related to categories.
+type Service struct {
+	categoryRepo Repository
 }
 
-// NewCategoryService instantiates a category service.
-func NewCategoryService(cr CategoryRepository) *CategoryService {
-	return &CategoryService{
+// NewService instantiates a category service.
+func NewService(cr Repository) *Service {
+	return &Service{
 		categoryRepo: cr,
 	}
 }
@@ -34,7 +36,7 @@ type ListedCategory struct {
 	Name string `json:"name"`
 }
 
-func (s *CategoryService) ListCategories(ctx context.Context) (*ListCategoriesResponse, error) {
+func (s *Service) ListCategories(ctx context.Context) (*ListCategoriesResponse, error) {
 	categories, err := s.categoryRepo.List(ctx)
 	if err != nil {
 		return nil, fmt.Errorf("listing categories: %w", err)
@@ -51,22 +53,22 @@ type CreateCategoryCommand struct {
 
 func (c CreateCategoryCommand) Validate() error {
 	if c.Code == "" {
-		return NewValidationError("missing category code")
+		return catalog.NewValidationError("missing category code")
 	}
 
 	if c.Name == "" {
-		return NewValidationError("missing category name")
+		return catalog.NewValidationError("missing category name")
 	}
 
 	return nil
 }
 
-func (s *CategoryService) CreateCategory(ctx context.Context, params CreateCategoryCommand) error {
+func (s *Service) CreateCategory(ctx context.Context, params CreateCategoryCommand) error {
 	if err := params.Validate(); err != nil {
 		return err
 	}
 
-	category := NewCategory(params.Code, params.Name)
+	category := New(params.Code, params.Name)
 
 	if err := s.categoryRepo.Create(ctx, category); err != nil {
 		return fmt.Errorf("creating category %q with code %q: %w", category.name, category.code, err)

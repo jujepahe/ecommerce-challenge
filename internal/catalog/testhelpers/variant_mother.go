@@ -1,8 +1,9 @@
-package catalog_test
+package testhelpers
 
 import (
 	"github.com/jaswdr/faker"
-	"github.com/mytheresa/go-hiring-challenge/internal/catalog"
+	"github.com/mytheresa/go-hiring-challenge/internal/catalog/product"
+	"github.com/mytheresa/go-hiring-challenge/pkg/pointer"
 	"github.com/shopspring/decimal"
 )
 
@@ -20,7 +21,7 @@ func (m *VariantMother) Random() *VariantMother {
 	fake := faker.New()
 	m.name = fake.Car().Maker()
 	m.sku = fake.Car().Model()
-	m.price = Pointer(decimal.New(fake.Int64Between(0, 20), -2))
+	m.price = pointer.Pointer(decimal.New(fake.Int64Between(0, 20), -2))
 	return m
 }
 
@@ -29,6 +30,6 @@ func (m *VariantMother) WithPrice(price *decimal.Decimal) *VariantMother {
 	return m
 }
 
-func (m *VariantMother) Build() catalog.Variant {
-	return catalog.NewVariant(m.name, m.sku, m.price)
+func (m *VariantMother) Build() product.Variant {
+	return product.NewVariant(m.name, m.sku, m.price)
 }

@@ -10,8 +10,9 @@ import (
 	"syscall"
 
 	"github.com/joho/godotenv"
-	"github.com/mytheresa/go-hiring-challenge/internal/catalog"
+	"github.com/mytheresa/go-hiring-challenge/internal/catalog/category"
 	cataloghttp "github.com/mytheresa/go-hiring-challenge/internal/catalog/http"
+	"github.com/mytheresa/go-hiring-challenge/internal/catalog/product"
 	"github.com/mytheresa/go-hiring-challenge/internal/catalog/storage"
 	"github.com/mytheresa/go-hiring-challenge/internal/database"
 )
@@ -38,8 +39,8 @@ func main() {
 	// Initialize handlers
 	prodRepo := storage.NewGORMProductRepo(db)
 	categoryRepo := storage.NewGORMCategoryRepo(db)
-	prodSvc := catalog.NewProductService(prodRepo)
-	categorySvc := catalog.NewCategoryService(categoryRepo)
+	prodSvc := product.NewService(prodRepo)
+	categorySvc := category.NewService(categoryRepo)
 
 	// Set up routing
 	mux := http.NewServeMux()

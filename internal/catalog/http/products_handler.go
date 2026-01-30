@@ -5,9 +5,10 @@ import (
 	"strconv"
 
 	"github.com/mytheresa/go-hiring-challenge/internal/catalog"
+	"github.com/mytheresa/go-hiring-challenge/internal/catalog/product"
 )
 
-func ListProductHandler(service *catalog.ProductService) http.HandlerFunc {
+func ListProductHandler(service *product.Service) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		offset, err := getIntQueryParam(r, "offset")
 		if err != nil {
@@ -21,7 +22,7 @@ func ListProductHandler(service *catalog.ProductService) http.HandlerFunc {
 			return
 		}
 
-		res, err := service.ListProducts(r.Context(), &catalog.ListProductsQuery{
+		res, err := service.ListProducts(r.Context(), &product.ListProductsQuery{
 			Offset:  offset,
 			Limit:   limit,
 			Filters: getFiltersFromQuery(r),
@@ -35,7 +36,7 @@ func ListProductHandler(service *catalog.ProductService) http.HandlerFunc {
 	}
 }
 
-func GetProductHandler(service *catalog.ProductService) http.HandlerFunc {
+func GetProductHandler(service *product.Service) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		code := r.PathValue("code")
 		res, err := service.GetByCode(r.Context(), code)
