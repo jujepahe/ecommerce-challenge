@@ -10,9 +10,11 @@ import (
 	"syscall"
 
 	"github.com/joho/godotenv"
-	"github.com/mytheresa/go-hiring-challenge/app/catalog"
-	"github.com/mytheresa/go-hiring-challenge/app/database"
-	"github.com/mytheresa/go-hiring-challenge/models"
+	"github.com/mytheresa/go-hiring-challenge/internal/catalog/category"
+	cataloghttp "github.com/mytheresa/go-hiring-challenge/internal/catalog/http"
+	"github.com/mytheresa/go-hiring-challenge/internal/catalog/product"
+	"github.com/mytheresa/go-hiring-challenge/internal/catalog/storage"
+	"github.com/mytheresa/go-hiring-challenge/internal/database"
 )
 
 func main() {
@@ -35,12 +37,17 @@ func main() {
 	defer close()
 
 	// Initialize handlers
-	prodRepo := models.NewProductsRepository(db)
-	cat := catalog.NewCatalogHandler(prodRepo)
+	prodRepo := storage.NewGORMProductRepo(db)
+	categoryRepo := storage.NewGORMCategoryRepo(db)
+	prodSvc := product.NewService(prodRepo)
+	categorySvc := category.NewService(categoryRepo)
 
 	// Set up routing
 	mux := http.NewServeMux()
-	mux.HandleFunc("GET /catalog", cat.HandleGet)
+	mux.HandleFunc("GET /catalog", cataloghttp.ListProductHandler(prodSvc))
+	mux.HandleFunc("GET /catalog/{code}", cataloghttp.GetProductHandler(prodSvc))
+	mux.HandleFunc("GET /categories", cataloghttp.ListCategoriesHandler(categorySvc))
+	mux.HandleFunc("POST /categories", cataloghttp.CreateCategoryHandler(categorySvc))
 
 	// Set up the HTTP server
 	srv := &http.Server{

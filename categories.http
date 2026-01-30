@@ -1,0 +1,9 @@
+POST http://localhost:8484/categories
+Content-Type: application/json
+
+{
+  "code": "CAT004",
+  "name": "Hats"
+}
+
+###
