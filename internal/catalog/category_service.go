@@ -7,6 +7,9 @@ import (
 
 // CategoryRepository defines the contract for implementing a category repository.
 type CategoryRepository interface {
+	// List returns all categories
+	List(ctx context.Context) ([]Category, error)
+	// Create creates a category in repository
 	Create(ctx context.Context, category Category) error
 }
 

@@ -7,7 +7,8 @@ import (
 	"github.com/mytheresa/go-hiring-challenge/internal/catalog"
 )
 
-// MemoryCategoryRepo defines an in memory implementation of Category's repository for testing purposes
+// MemoryCategoryRepo defines an in memory implementation of Category's repository for testing purposes.
+// It's imlementes usign a map to simplify current use cases.
 type MemoryCategoryRepo struct {
 	data map[string]catalog.Category
 	mu   *sync.RWMutex
@@ -30,6 +31,11 @@ func NewMemoryCategoryRepo(categories ...catalog.Category) *MemoryCategoryRepo {
 func (r *MemoryCategoryRepo) Create(ctx context.Context, category catalog.Category) error {
 	r.mu.Lock()
 	defer r.mu.Unlock()
+
+	_, exists := r.data[category.Code()]
+	if exists {
+		return catalog.NewAlreadyExistsErrorf("category with code %q already exists", category.Code())
+	}
 
 	r.data[category.Code()] = category
 

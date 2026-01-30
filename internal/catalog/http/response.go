@@ -13,25 +13,42 @@ func CreatedResponse(w http.ResponseWriter) {
 	w.WriteHeader(http.StatusCreated)
 
 	if _, err := w.Write(nil); err != nil {
-		slog.Error("Writting OK response", "error", err)
+		// No error response returned as it may be confusing for the user
+		// (the resource was correctly created but he receives an error)
+		slog.Error("Writting created response", "error", err)
 	}
 }
 
 func OKResponse(w http.ResponseWriter, data any) {
+	// Parse before writting head and status to avoid conflicts
+	res, err := json.Marshal(data)
+	if err != nil {
+		ErrorResponseFromError(w, err)
+		return
+	}
+
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(200)
 
-	if err := json.NewEncoder(w).Encode(data); err != nil {
-		slog.Error("Writting OK response", "error", err)
+	if _, err := w.Write(res); err != nil {
+		http.Error(w, "Internal server error", http.StatusInternalServerError)
 	}
 }
 
 func ErrorResponseFromError(w http.ResponseWriter, err error) {
-	var validError catalog.ValidationError
+	var validErr catalog.ValidationError
+	var notFoundErr catalog.ValidationError
+	var alreadyExistsErr catalog.AlreadyExistsError
 
 	switch {
-	case errors.As(err, &validError):
-		ErrorResponse(w, http.StatusBadRequest, validError.Error())
+	case errors.As(err, &validErr):
+		ErrorResponse(w, http.StatusBadRequest, validErr.Error())
+		return
+	case errors.As(err, &notFoundErr):
+		ErrorResponse(w, http.StatusNotFound, validErr.Error())
+		return
+	case errors.As(err, &alreadyExistsErr):
+		ErrorResponse(w, http.StatusConflict, validErr.Error())
 		return
 	default:
 		// this error should be monitorized and should trigger an alert
